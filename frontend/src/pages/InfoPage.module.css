@@ -1,0 +1,52 @@
+/* Paginile de text: Despre și 404 */
+.panel { max-width: 760px; padding: 36px; }
+.title { margin: 0; font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800; letter-spacing: -0.03em; }
+.lead { margin: 12px 0 0; font-size: 1.1875rem; color: var(--muted); max-width: 36em; }
+.subtitle { margin: 34px 0 14px; font-size: 1.25rem; }
+
+.steps { list-style: none; counter-reset: pas; margin: 0; padding: 0; display: grid; gap: 14px; }
+.steps li {
+  counter-increment: pas;
+  position: relative;
+  padding: 2px 0 2px 52px;
+}
+.steps li::before {
+  content: counter(pas);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--step-bg);
+  color: var(--marigold);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.steps h3 { margin: 0; font-size: 1.0625rem; }
+.steps p { margin: 2px 0 0; color: var(--muted); }
+
+.stack { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.stack li {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.note { margin: 26px 0 0; color: var(--muted); }
+
+.notFound { text-align: center; margin: 24px auto 0; }
+.notFound h2 { margin: 0 0 6px; }
+.notFound :global(.btn) { margin-top: 12px; text-decoration: none; }
+.code {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 14vw, 8rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--marigold);
+}

@@ -9,7 +9,7 @@ const router = Router();
 
 // JOIN cu domenii, ca răspunsul să conțină și numele domeniului
 const SELECT_APLICATIE = `
-  SELECT a.id, a.titlu, a.intervievat, a.modLucru, a.domeniu_id,
+  SELECT a.id, a.titlu, a.companie, a.oras, a.salariu, a.intervievat, a.modLucru, a.domeniu_id,
          d.nume AS domeniu_nume, a.created_at
   FROM aplicatii a
   LEFT JOIN domenii d ON d.id = a.domeniu_id
@@ -67,9 +67,19 @@ router.post("/", async (req, res) => {
   }
   // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection
   const [result] = await pool.query(
-    `INSERT INTO aplicatii (user_id, domeniu_id, titlu, intervievat, modLucru)
-     VALUES (?, ?, ?, ?, ?)`,
-    [req.user.id, date.domeniu_id, date.titlu, date.intervievat, date.modLucru]
+    `INSERT INTO aplicatii
+       (user_id, domeniu_id, titlu, companie, oras, salariu, intervievat, modLucru)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      req.user.id,
+      date.domeniu_id,
+      date.titlu,
+      date.companie,
+      date.oras,
+      date.salariu,
+      date.intervievat,
+      date.modLucru,
+    ]
   );
   res.status(201).json(await getAplicatie(result.insertId, req.user.id));
 });

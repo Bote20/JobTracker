@@ -1,27 +1,87 @@
-.detail { max-width: 600px; margin: 0 auto; }
-.back { display: inline-block; margin-bottom: 12px; font-size: 0.9rem; }
-.done { text-decoration: line-through; color: var(--muted); }
-.fields { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
-.fields dt { font-weight: 600; color: var(--muted); }
-.fields dd { margin: 0; }
-
-/* Etapa 10: butoanele de sub detalii și butonul de anulare */
-.actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 20px;
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-weight: 700;
+  text-decoration: none;
 }
+.back:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.missing { max-width: 640px; }
+.missing :global(.error) { margin-top: 0; }
+
+/* Pagina de anunț: o bandă de status sus, antet cu logo, apoi detaliile */
+.detail {
+  position: relative;
+  max-width: 880px;
+  padding: 32px;
+  overflow: hidden;
+  border-top: 5px solid var(--marigold);
+}
+.done { border-top-color: var(--petrol); }
+
+.head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 20px;
+  align-items: start;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--border);
+}
+.headText { min-width: 0; }
+.title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.company { margin: 4px 0 0; font-size: 1.125rem; font-weight: 600; color: var(--muted); }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--pending-bg);
+  color: var(--pending-fg);
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+.done .status { background: var(--done-bg); color: var(--done-fg); }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.actions :global(.btn-danger) { padding: 11px 14px; }
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 28px;
+  margin: 26px 0 0;
+}
+.fields dt { font-size: 0.875rem; color: var(--muted); margin-bottom: 4px; }
+.fields dd { margin: 0; font-weight: 700; font-size: 1.0625rem; }
+
+.editWrap { max-width: 520px; }
+.editWrap h2 { margin-top: 0; }
 .cancel {
   margin-top: 10px;
   width: 100%;
-  padding: 10px 14px;
+  padding: 11px 14px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--text);
-  font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
-.cancel:hover {
-  background: var(--accent-soft);
+.cancel:hover { background: var(--accent-soft); }
+
+@media (max-width: 720px) {
+  .detail { padding: 22px; }
+  .head { grid-template-columns: auto 1fr; }
+  .actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

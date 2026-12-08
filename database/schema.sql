@@ -1,4 +1,4 @@
--- Schema JobTracker, Etapele 10–11
+-- Schema JobTracker, Etapele 10–11 + redesign (companie, oraș, salariu)
 -- Rulează automat la prima pornire a containerului de MariaDB
 -- (montat în /docker-entrypoint-initdb.d prin docker-compose.yml)
 
@@ -34,6 +34,10 @@ CREATE TABLE aplicatii (
   user_id INT UNSIGNED NOT NULL,
   domeniu_id INT UNSIGNED NULL,
   titlu VARCHAR(100) NOT NULL,
+  -- Câmpuri opționale, afișate pe card ca într-un anunț de job
+  companie VARCHAR(100) NULL,
+  oras VARCHAR(60) NULL,
+  salariu INT UNSIGNED NULL, -- salariu net lunar, în lei
   intervievat BOOLEAN NOT NULL DEFAULT FALSE,
   modLucru ENUM('hibrid', 'remote', 'birou') NOT NULL DEFAULT 'hibrid',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -54,12 +58,15 @@ INSERT INTO users (id, nume, email, parola_hash) VALUES
   (2, 'Bogdan Demo', 'bogdan@jobtracker.local',
    '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
--- Aplicații diferite pentru fiecare utilizator, ca separarea datelor să se vadă
-INSERT INTO aplicatii (user_id, domeniu_id, titlu, intervievat, modLucru) VALUES
-  (1, 1, 'Frontend Developer la UiPath', FALSE, 'hibrid'),
-  (1, 1, 'Backend Developer la Bitdefender', TRUE, 'remote'),
-  (1, 1, 'Fullstack Developer la Adobe', FALSE, 'birou'),
-  (2, 1, 'React Developer la eMAG', FALSE, 'hibrid'),
-  (2, NULL, 'Software Engineer la Google', TRUE, 'birou'),
-  (1, 2, 'Specialist marketing digital la Bolt', FALSE, 'remote'),
-  (2, 3, 'Inginer proiectant CAD la Dacia', FALSE, 'birou');
+-- Aplicații diferite pentru fiecare utilizator, ca separarea datelor să se vadă.
+-- Aplicația cu id 4 este a lui Bogdan (folosită în testele de proprietate din README).
+INSERT INTO aplicatii (user_id, domeniu_id, titlu, companie, oras, salariu, intervievat, modLucru) VALUES
+  (1, 1, 'Frontend Developer', 'UiPath', 'București', 9000, FALSE, 'hibrid'),
+  (1, 1, 'Backend Developer', 'Bitdefender', 'București', 10500, TRUE, 'remote'),
+  (1, 1, 'Fullstack Developer', 'Adobe', 'București', NULL, FALSE, 'birou'),
+  (2, 1, 'React Developer', 'eMAG', 'București', 8000, FALSE, 'hibrid'),
+  (2, NULL, 'Software Engineer', 'Google', 'București', NULL, TRUE, 'birou'),
+  (1, 2, 'Specialist marketing digital', 'Bolt', 'Cluj-Napoca', 6500, FALSE, 'remote'),
+  (2, 3, 'Inginer proiectant CAD', 'Dacia', 'Mioveni', 7200, FALSE, 'birou'),
+  (1, 3, 'Inginer automatizări', 'Continental', 'Timișoara', 8200, FALSE, 'hibrid'),
+  (1, 1, 'Data Analyst', 'ING Bank', 'București', NULL, TRUE, 'hibrid');

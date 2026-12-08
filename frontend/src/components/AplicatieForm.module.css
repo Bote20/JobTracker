@@ -1,23 +1,38 @@
-.form { display: flex; flex-direction: column; gap: 16px; }
-.form label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
+.form { display: flex; flex-direction: column; gap: 14px; }
+.form label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.label { font-weight: 700; font-size: 0.9375rem; }
+.required { font-weight: 400; font-size: 0.8125rem; color: var(--muted); margin-left: 4px; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
 .form input,
 .form select {
-  padding: 8px;
+  width: 100%;
+  padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  font: inherit;
+  border-radius: var(--r-md);
+  background: var(--bg);
+  color: var(--text);
+  transition: border-color 0.15s, background-color 0.15s;
 }
+.form input::placeholder { color: color-mix(in srgb, var(--muted) 75%, transparent); }
+.form input:focus,
+.form select:focus { border-color: var(--petrol); background: var(--surface); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--petrol) 22%, transparent); }
 .form input[aria-invalid="true"] { border-color: var(--danger); }
-.form :global(.error) { margin: 0; }
 
-/* Etapa 10: rândul cu bifa „Intervievat”, pe o singură linie */
+.form :global(.error) { margin: 0; }
+.form :global(.btn) { margin-top: 4px; padding: 12px 18px; }
+
+/* Rândul cu bifa „Intervievat”, pe o singură linie */
 .form .checkbox {
   flex-direction: row;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  font-weight: 700;
 }
-.checkbox input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
+.form .checkbox input { width: 18px; height: 18px; padding: 0; accent-color: var(--petrol); }
+
+@media (max-width: 380px) {
+  .row { grid-template-columns: 1fr; }
 }

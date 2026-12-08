@@ -1,40 +1,117 @@
+/* Cardul de anunț. Banda din stânga arată statusul: galben = în așteptare, petrol = intervievat */
 .card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  background-color: var(--card-bg);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 18px;
+  align-items: start;
+  padding: 20px 20px 18px 24px;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  transition: border-color 0.2s, background-color 0.2s;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  transition: border-color 0.15s;
 }
-.card:hover { border-color: var(--accent); background-color: var(--accent-soft); }
-.main { display: flex; align-items: center; gap: 12px; }
-.main input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
-  cursor: pointer;
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--marigold);
 }
+.done::before { background: var(--petrol); }
+.card:hover { border-color: color-mix(in srgb, var(--petrol) 45%, var(--border)); }
+
+.body { min-width: 0; }
+
 .title {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 1.1rem;
-  font-weight: 600;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--text);
   text-decoration: none;
 }
-.title:hover { color: var(--accent); text-decoration: underline; }
-.done .title { text-decoration: line-through; color: var(--muted); }
+.title:hover { color: var(--petrol); text-decoration: underline; text-underline-offset: 3px; }
 
-/* Etapa 10: eticheta domeniului, lângă badge-ul modului de lucru */
+.company { margin: 2px 0 0; font-weight: 600; color: var(--muted); }
+
+.meta {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 10px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.meta li { display: inline-flex; align-items: center; gap: 6px; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .domeniu {
-  display: inline-block;
-  margin-left: 6px;
-  font-size: 0.75rem;
-  padding: 1px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
   border: 1px solid var(--border);
   border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--muted);
+}
+
+.actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+
+/* Comutatorul de status */
+.status {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: var(--pending-bg);
+  color: var(--pending-fg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.done .status { background: var(--done-bg); color: var(--done-fg); }
+.switchInput {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.switch {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.85;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform 0.18s ease;
+}
+.switchInput:checked + .switch::after { transform: translateX(12px); }
+.switchInput:focus-visible + .switch { outline: 3px solid var(--marigold); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .card { grid-template-columns: auto 1fr; gap: 14px; padding: 16px 16px 16px 20px; }
+  .actions { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
 }

@@ -1,0 +1,20 @@
+.logo {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff;
+  user-select: none;
+}
+.md { width: 52px; height: 52px; font-size: 1.05rem; }
+.lg { width: 76px; height: 76px; font-size: 1.5rem; border-radius: 16px; }
+
+.petrol { background: #0b7a75; }
+.ink { background: #22336b; }
+.plum { background: #6b3fa0; }
+.moss { background: #4d7a2a; }
+.amber { background: #b7791f; }
+.sky { background: #2b6cb0; }

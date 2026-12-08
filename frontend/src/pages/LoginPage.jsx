@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
+import AuthShell from "./AuthShell.jsx";
 import styles from "./AuthForm.module.css";
 
 export default function LoginPage() {
@@ -35,8 +36,7 @@ export default function LoginPage() {
   }
 
   return (
-    <section className={`panel ${styles.wrap}`}>
-      <h2>Autentificare</h2>
+    <AuthShell titlu="Autentificare" subtitlu="Intră în cont ca să-ți vezi aplicațiile.">
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <label>
           Email
@@ -71,6 +71,6 @@ export default function LoginPage() {
         Nu ai cont? <Link to="/register">Creează unul</Link>
       </p>
       <p className={styles.demo}>Cont demo: ana@jobtracker.local / parola123</p>
-    </section>
+    </AuthShell>
   );
 }

@@ -1,129 +1,208 @@
-/* Stiluri globale: variabile, elemente de bază, clase comune.
+/* Stiluri globale: variabile (culori, fonturi, raze), elemente de bază, clase comune.
    Stilurile de componentă stau în fișiere *.module.css */
 * { box-sizing: border-box; }
 
 :root {
-  --bg: #f4f5f7;
-  --text: #1f2933;
-  --muted: #6b7280;
-  --accent: #0077b5;
-  --accent-dark: #005e93;
-  --accent-soft: #e0f0f9;
-  --border: #e5e7eb;
-  --panel-bg: rgba(255, 255, 255, 0.85);
-  --card-bg: rgba(255, 255, 255, 0.9);
-  --danger: #be123c;
-  --error-bg: #ffe4e6;
-  --error-border: #fda4af;
+  /* Paleta JobTracker */
+  --ink: #13204a;          /* antet, hero */
+  --ink-soft: #22336b;
+  --petrol: #0b7a75;       /* acțiuni, linkuri */
+  --petrol-dark: #08615d;
+  --marigold: #f4b33f;     /* semnalul „în așteptare” */
+  --bg: #f3f5fa;
+  --surface: #ffffff;
+  --border: #dde3ee;
+  --text: #1c2434;
+  --muted: #5f6b85;
+  --accent: var(--petrol);
+  --on-petrol: #ffffff;
+  --chip-on-bg: var(--ink);
+  --chip-on-fg: #ffffff;
+  --step-bg: var(--ink);
+  --accent-soft: #e3f1ef;
+  --danger: #b42318;
+  --error-bg: #fdecea;
+  --error-border: #f5b8b1;
 
-  --c-remote: #10b981;
-  --c-hibrid: #f59e0b;
-  --c-birou: #3b82f6;
+  /* Statusul aplicației */
+  --pending-bg: #fff3d6;
+  --pending-fg: #855600;
+  --done-bg: #dcf1ee;
+  --done-fg: #0a635f;
+
+  /* Modul de lucru */
+  --remote-bg: #e3f1ef;  --remote-fg: #0b6b66;
+  --hibrid-bg: #ebe8fb;  --hibrid-fg: #4b3baf;
+  --birou-bg: #e7ecf6;   --birou-fg: #2f4a7d;
+
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+
+  --r-lg: 16px;
+  --r-md: 10px;
+  --shadow-float: 0 12px 32px -12px rgba(19, 32, 74, 0.35);
+
+  color-scheme: light;
 }
 
-/* Tema sistemului, dacă nu s-a ales explicit luminoasă */
+/* Tema întunecată: aceleași roluri, alte valori */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #14121d;
-    --text: #e5e7eb;
-    --muted: #9ca3af;
-    --border: #352f4d;
-    --accent-soft: #2a2342;
-    --panel-bg: rgba(30, 27, 46, 0.85);
-    --card-bg: rgba(42, 35, 66, 0.6);
-    --danger: #fda4af;
-    --error-bg: #4c1d95;
-    --error-border: #881337;
+    --ink: #0a1230;
+    --ink-soft: #18245a;
+    --petrol: #2fb3a8;
+    --petrol-dark: #47c7bc;
+    --bg: #0e1426;
+    --surface: #161e36;
+    --border: #28324f;
+    --text: #e6eaf3;
+    --muted: #9aa5bf;
+    --accent-soft: #123532;
+    --on-petrol: #06201e;
+    --chip-on-bg: var(--petrol);
+    --chip-on-fg: #06201e;
+    --step-bg: var(--ink-soft);
+    --danger: #f59a8f;
+    --error-bg: #3a1714;
+    --error-border: #6e2a23;
+    --pending-bg: #3a2c0c;
+    --pending-fg: #f6c768;
+    --done-bg: #0f3532;
+    --done-fg: #74d8cc;
+    --remote-bg: #0f3532;  --remote-fg: #74d8cc;
+    --hibrid-bg: #282157;  --hibrid-fg: #b8adf5;
+    --birou-bg: #1e2a49;   --birou-fg: #a9bde6;
+    --shadow-float: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+    color-scheme: dark;
   }
 }
 
-/* Tema aleasă explicit din buton */
 :root[data-theme="dark"] {
-  --bg: #14121d;
-  --text: #e5e7eb;
-  --muted: #9ca3af;
-  --border: #352f4d;
-  --accent-soft: #2a2342;
-  --panel-bg: rgba(30, 27, 46, 0.85);
-  --card-bg: rgba(42, 35, 66, 0.6);
-  --danger: #fda4af;
-  --error-bg: #4c1d95;
-  --error-border: #881337;
+  --ink: #0a1230;
+  --ink-soft: #18245a;
+  --petrol: #2fb3a8;
+  --petrol-dark: #47c7bc;
+  --bg: #0e1426;
+  --surface: #161e36;
+  --border: #28324f;
+  --text: #e6eaf3;
+  --muted: #9aa5bf;
+  --accent-soft: #123532;
+  --on-petrol: #06201e;
+  --chip-on-bg: var(--petrol);
+  --chip-on-fg: #06201e;
+  --step-bg: var(--ink-soft);
+  --danger: #f59a8f;
+  --error-bg: #3a1714;
+  --error-border: #6e2a23;
+  --pending-bg: #3a2c0c;
+  --pending-fg: #f6c768;
+  --done-bg: #0f3532;
+  --done-fg: #74d8cc;
+  --remote-bg: #0f3532;  --remote-fg: #74d8cc;
+  --hibrid-bg: #282157;  --hibrid-fg: #b8adf5;
+  --birou-bg: #1e2a49;   --birou-fg: #a9bde6;
+  --shadow-float: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
   line-height: 1.5;
-  background-color: var(--bg);
-  background-image: url("/background.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
 
-a { color: var(--accent); }
+h1, h2, h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--petrol); }
+
+:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; border-radius: 4px; }
+
+input, select, textarea, button { font: inherit; color: inherit; }
+
+/* Lățimea de lucru a paginilor */
+.container { width: 100%; max-width: 1160px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+.page { padding-top: 32px; padding-bottom: 48px; }
 
 .panel {
-  background-color: var(--panel-bg);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-lg);
   padding: 24px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
-
-.panel h2 { margin-top: 0; }
+.panel h2 { margin-top: 0; font-size: 1.375rem; }
 
 .info { color: var(--muted); }
 
-.empty { color: var(--muted); font-style: italic; }
+.empty { color: var(--muted); }
 
 .error {
   color: var(--danger);
   background: var(--error-bg);
   border: 1px solid var(--error-border);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   padding: 10px 12px;
 }
 
 .btn {
-  padding: 10px;
-  background-color: var(--accent);
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  background: var(--petrol);
+  color: var(--on-petrol);
   border: none;
-  border-radius: 6px;
-  font: inherit;
-  font-weight: bold;
+  border-radius: var(--r-md);
+  font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.15s;
 }
-.btn:hover { background-color: var(--accent-dark); }
+.btn:hover { background: var(--petrol-dark); }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .btn-danger {
-  border: 1px solid var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
   background: transparent;
   color: var(--muted);
-  border-radius: 8px;
-  padding: 6px 12px;
-  font: inherit;
+  border-radius: var(--r-md);
+  padding: 8px 12px;
   cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
 }
-.btn-danger:hover { background: var(--muted); color: #fff; }
+.btn-danger:hover { color: var(--danger); border-color: var(--danger); }
 
 .badge {
-  display: inline-block;
-  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
   border-radius: 999px;
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: bold;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
-.badge-remote { background-color: var(--c-remote); }
-.badge-hibrid { background-color: var(--c-hibrid); }
-.badge-birou { background-color: var(--c-birou); }
+.badge-remote { background: var(--remote-bg); color: var(--remote-fg); }
+.badge-hibrid { background: var(--hibrid-bg); color: var(--hibrid-fg); }
+.badge-birou { background: var(--birou-bg); color: var(--birou-fg); }
+
+/* Text ascuns vizual, dar citit de cititoarele de ecran */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

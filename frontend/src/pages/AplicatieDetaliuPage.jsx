@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import AplicatieForm from "../components/AplicatieForm.jsx";
+import CompanyLogo from "../components/CompanyLogo.jsx";
+import Icon from "../components/Icon.jsx";
 import { deleteAplicatie, fetchAplicatie, fetchDomenii, updateAplicatie } from "../api.js";
-import { ETICHETE_MOD_LUCRU } from "../constants.js";
+import { ETICHETE_MOD_LUCRU, formatSalariu } from "../constants.js";
 import styles from "./AplicatieDetaliuPage.module.css";
 
 export default function AplicatieDetaliuPage() {
@@ -57,80 +59,123 @@ export default function AplicatieDetaliuPage() {
 
   if (loading) {
     return (
-      <p className="info" data-testid="loading">
-        Se încarcă...
-      </p>
+      <div className="container page">
+        <p className="info" data-testid="loading">
+          Se încarcă...
+        </p>
+      </div>
     );
   }
 
   if (error && !aplicatie) {
     return (
-      <section className="panel">
-        <p className="error" data-testid="error">
-          Aplicația nu a putut fi încărcată: {error}
-        </p>
-        <Link to="/">Înapoi la listă</Link>
-      </section>
+      <div className="container page">
+        <section className={`panel ${styles.missing}`}>
+          <p className="error" data-testid="error">
+            Aplicația nu a putut fi încărcată: {error}
+          </p>
+          <Link to="/" className={styles.back}>
+            <Icon name="back" size={16} />
+            Înapoi la listă
+          </Link>
+        </section>
+      </div>
     );
   }
 
+  const salariu = formatSalariu(aplicatie.salariu);
+
   return (
-    <section className={`panel ${styles.detail}`} data-testid="detail">
+    <div className="container page">
       <Link to="/" className={styles.back}>
+        <Icon name="back" size={16} />
         Înapoi la listă
       </Link>
-      {editare ? (
-        <>
-          <h2>Editează aplicația</h2>
-          <AplicatieForm
-            domenii={domenii}
-            initial={aplicatie}
-            onSubmit={handleSave}
-            submitLabel="Salvează"
-            resetDupaSalvare={false}
-            arataStatus
-          />
-          <button className={styles.cancel} onClick={() => setEditare(false)}>
-            Renunță
-          </button>
-        </>
-      ) : (
-        <>
-          <h2
-            className={aplicatie.intervievat ? styles.done : undefined}
-            data-testid="detail-title"
-          >
-            {aplicatie.titlu}
-          </h2>
-          <dl className={styles.fields}>
-            <dt>Mod de lucru</dt>
-            <dd>
-              <span className={`badge badge-${aplicatie.modLucru}`}>
-                {ETICHETE_MOD_LUCRU[aplicatie.modLucru]}
-              </span>
-            </dd>
-            <dt>Domeniu</dt>
-            <dd>{aplicatie.domeniu_nume ?? "Fără domeniu"}</dd>
-            <dt>Status</dt>
-            <dd>{aplicatie.intervievat ? "Intervievat" : "În așteptare"}</dd>
-            <dt>Adăugată la</dt>
-            <dd>{new Date(aplicatie.created_at).toLocaleString("ro-RO")}</dd>
-          </dl>
-          {error && (
-            <p className="error" data-testid="error">
-              {error}
-            </p>
-          )}
-          <div className={styles.actions}>
-            <button className="btn" onClick={() => setEditare(true)} data-testid="detail-edit">
-              Editează
-            </button>
-            <button className="btn-danger" onClick={handleDelete} data-testid="detail-delete">
-              Șterge
+
+      <article
+        className={`panel ${styles.detail} ${aplicatie.intervievat ? styles.done : ""}`}
+        data-testid="detail"
+      >
+        {editare ? (
+          <div className={styles.editWrap}>
+            <h2>Editează aplicația</h2>
+            <AplicatieForm
+              domenii={domenii}
+              initial={aplicatie}
+              onSubmit={handleSave}
+              submitLabel="Salvează"
+              resetDupaSalvare={false}
+              arataStatus
+            />
+            <button className={styles.cancel} onClick={() => setEditare(false)}>
+              Renunță
             </button>
           </div>
-        </>
-      )}
-    </section>
+        ) : (
+          <>
+            <header className={styles.head}>
+              <CompanyLogo companie={aplicatie.companie} titlu={aplicatie.titlu} size="lg" />
+              <div className={styles.headText}>
+                <h1 className={styles.title} data-testid="detail-title">
+                  {aplicatie.titlu}
+                </h1>
+                {aplicatie.companie && <p className={styles.company}>{aplicatie.companie}</p>}
+                <span className={styles.status}>
+                  <Icon name={aplicatie.intervievat ? "check" : "clock"} size={15} />
+                  {aplicatie.intervievat ? "Intervievat" : "În așteptare"}
+                </span>
+              </div>
+              <div className={styles.actions}>
+                <button className="btn" onClick={() => setEditare(true)} data-testid="detail-edit">
+                  <Icon name="edit" size={16} />
+                  Editează
+                </button>
+                <button className="btn-danger" onClick={handleDelete} data-testid="detail-delete">
+                  <Icon name="trash" size={16} />
+                  Șterge
+                </button>
+              </div>
+            </header>
+
+            <dl className={styles.fields}>
+              <div>
+                <dt>Mod de lucru</dt>
+                <dd>
+                  <span className={`badge badge-${aplicatie.modLucru}`}>
+                    {ETICHETE_MOD_LUCRU[aplicatie.modLucru]}
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt>Domeniu</dt>
+                <dd>{aplicatie.domeniu_nume ?? "Fără domeniu"}</dd>
+              </div>
+              <div>
+                <dt>Oraș</dt>
+                <dd>{aplicatie.oras ?? "Nespecificat"}</dd>
+              </div>
+              <div>
+                <dt>Salariu net</dt>
+                <dd>{salariu ?? "Nespecificat"}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{aplicatie.intervievat ? "Intervievat" : "În așteptare"}</dd>
+              </div>
+              <div>
+                <dt>Adăugată la</dt>
+                <dd>{new Date(aplicatie.created_at).toLocaleString("ro-RO")}</dd>
+              </div>
+            </dl>
+
+            {error && (
+              <p className="error" data-testid="error">
+                {error}
+              </p>
+            )}
+          </>
+        )}
+      </article>
+    </div>
   );
 }

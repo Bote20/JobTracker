@@ -6,7 +6,10 @@ Destinată candidaților aflați în căutarea unui loc de muncă.
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| Rol & Companie | text | required, max 100 chars |
+| Rol (`titlu`) | text | required, 3 to 100 chars |
+| Companie | text | optional, max 100 chars (added with the redesign) |
+| Oraș | text | optional, max 60 chars (added with the redesign) |
+| Salariu | integer | optional, net monthly salary in lei (added with the redesign) |
 | Intervievat | boolean | toggled from the list, default false |
 | Mod de lucru | fixed values | Remote, Hibrid, La birou |
 | Domeniu | relation | IT, Marketing, Inginerie |
@@ -22,7 +25,7 @@ Sample data used across all stages:
 | Tool | Used for |
 | --- | --- |
 | Gemini | Generare schelet HTML, CSS, adaptare layout, funcții JS imutabile și fișiere Markdown pentru tema JobTracker |
-| Claude | Stage 7: adaptarea formularului, a cererilor POST/PATCH/DELETE și a atributelor data-testid la tema JobTracker; Stage 8: rutare cu React Router, pagina de detaliu și mutarea stilurilor în CSS Modules; Stage 9: serverul Express (rute REST, validare, CORS) adaptat la resursa aplicatii; Stage 10: schema MariaDB (aplicatii, domenii, users), rutele pe baza de date și editarea din pagina de detaliu; Stage 11: autentificare cu bcrypt și JWT, regula de proprietate și paginile de login/înregistrare |
+| Claude | Stage 7: adaptarea formularului, a cererilor POST/PATCH/DELETE și a atributelor data-testid la tema JobTracker; Stage 8: rutare cu React Router, pagina de detaliu și mutarea stilurilor în CSS Modules; Stage 9: serverul Express (rute REST, validare, CORS) adaptat la resursa aplicatii; Stage 10: schema MariaDB (aplicatii, domenii, users), rutele pe baza de date și editarea din pagina de detaliu; Stage 11: autentificare cu bcrypt și JWT, regula de proprietate și paginile de login/înregistrare; redesign: interfața în stil job board și câmpurile companie, oraș, salariu |
 
 Details per stage:
 Stage 1: Generare structură README, cod HTML semantic și CSS layout (Grid/Flexbox). Vezi folderul `ai-log/`.
@@ -356,3 +359,19 @@ After pulling this stage, reset the database so the demo accounts exist:
 | S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L7-L44](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/frontend/src/auth/AuthContext.jsx#L7-L44), [Layout.jsx](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/frontend/src/components/Layout.jsx) | refresh, then Ieșire |
 | S11-R8 | README Stage 11 section + AI log | [README.md#L316-L345](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/README.md?plain=1#L316-L345), [ai-log/etapa-11.md](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/ai-log/etapa-11.md) | read |
 | S11-R9 | commit "Stage 11" pushed | [link to the commit](https://github.com/Bote20/JobTracker/commit/ae33017ae7a74e453a417fe60dcd810908cf9c0a) | commit history |
+
+## Redesign: job board interface
+After Stage 11 the interface was redesigned to look like a job board (in the
+spirit of eJobs, with its own visual identity). All features from Stages 1–11
+are unchanged: the same routes, API, `data-testid` attributes and `tw.json`.
+
+- Visual identity: navy header and hero (`#13204A`), petrol green for actions (`#0B7A75`), marigold (`#F4B33F`) as the signal for applications still waiting for an answer; *Bricolage Grotesque* for headings and *Source Sans 3* for text. Light and dark themes use the same color roles (variables in `index.css`).
+- Main page: a greeting with the number of pending applications, a search bar (role, company or city) and a city select, filters by status, work mode and domain, cards built like job ads (company logo, role, company, city, salary, work mode, domain, status switch) and the add form in a side panel.
+- Detail page built like a job ad page, with Editează and Șterge; login and register pages with a brand panel; new Despre and 404 pages.
+- Database: three optional columns in `aplicatii` (`companie`, `oras`, `salariu`), validated on the server and accepted by POST and PATCH; richer demo data (Ana 6 applications, Bogdan 3; application 4 still belongs to Bogdan).
+- No new npm packages: the icons are inline SVG (`components/Icon.jsx`), the company logos are generated from the name (`components/CompanyLogo.jsx`).
+
+After pulling the redesign, reset the database so the new columns exist:
+
+    docker compose down -v
+    docker compose up -d

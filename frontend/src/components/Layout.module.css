@@ -1,55 +1,132 @@
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+
 .header {
-  background-color: var(--accent);
+  background: var(--ink);
   color: #fff;
-  border-bottom: 4px solid var(--accent-dark);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 .inner {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 68px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: #fff;
+  text-decoration: none;
+}
+.mark { width: 34px; height: 34px; }
+.mark rect { fill: #fff; fill-opacity: 0.1; }
+.mark path { fill: var(--marigold); }
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* Linkurile din antet: pagina curentă primește o bară galbenă dedesubt */
+.link {
+  position: relative;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.link:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.active { color: #fff; }
+.active::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -2px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--marigold);
+}
+.cta { background: var(--marigold); color: #1f1600; margin-left: 4px; }
+.cta:hover { background: #ffc65c; color: #1f1600; }
+.cta.active::after { display: none; }
+
+.user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 10px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  font-weight: 600;
+}
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--marigold);
+  color: #1f1600;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.8125rem;
+}
+
+.logout,
+.theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.logout:hover,
+.theme:hover { background: rgba(255, 255, 255, 0.1); }
+
+.main { flex: 1; }
+
+.footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.footerInner {
   display: flex;
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
+  padding-top: 22px;
+  padding-bottom: 22px;
 }
-.logo { font-size: 1.4rem; font-weight: 700; margin-right: auto; }
-.nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.link {
-  color: #fff;
-  text-decoration: none;
-  padding: 6px 12px;
-  border-radius: 8px;
-  opacity: 0.85;
-}
-.link:hover { opacity: 1; background: rgba(255, 255, 255, 0.15); }
-.active { opacity: 1; background: rgba(255, 255, 255, 0.25); }
+.footerBrand { font-family: var(--font-display); font-weight: 800; color: var(--text); }
+.footerNote { margin-left: auto; }
 
-/* Etapa 5: butonul de comutare a temei */
-.theme {
-  padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: 8px;
-  background: transparent;
-  color: #fff;
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
+@media (max-width: 760px) {
+  .inner { gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+  /* rândul 1: logo + temă; rândul 2: navigația */
+  .theme { order: 2; }
+  .nav { order: 3; width: 100%; }
+  /* pe ecrane mici textul rămâne doar pentru cititoarele de ecran */
+  .userName, .themeText {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap;
+  }
+  .user { margin-left: 4px; padding-left: 8px; }
+  .footerNote { margin-left: 0; }
 }
-.theme:hover { background: rgba(255, 255, 255, 0.15); }
-
-.main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
-.footer { text-align: center; color: var(--muted); padding: 24px 16px; }
-
-/* Etapa 11: numele utilizatorului și butonul de ieșire */
-.user { padding: 0 8px; font-weight: 600; }
-.logout {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  color: #fff;
-  border-radius: 8px;
-  padding: 5px 12px;
-  font: inherit;
-  cursor: pointer;
-}
-.logout:hover { background: rgba(255, 255, 255, 0.15); }

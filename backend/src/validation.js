@@ -4,6 +4,22 @@
 export const MODURI_LUCRU = ["hibrid", "remote", "birou"];
 export const TITLU_MIN = 3;
 export const TITLU_MAX = 100;
+export const COMPANIE_MAX = 100;
+export const ORAS_MAX = 60;
+export const SALARIU_MAX = 1000000;
+
+// Text opțional: lipsă, null sau gol înseamnă null; altfel text tăiat, cu lungime maximă
+function textOptional(valoare, camp, max, erori, date) {
+  if (valoare === undefined || valoare === null || valoare === "") {
+    date[camp] = null;
+  } else if (typeof valoare !== "string") {
+    erori.push(`${camp} trebuie să fie text`);
+  } else if (valoare.trim().length > max) {
+    erori.push(`${camp} are maximum ${max} de caractere`);
+  } else {
+    date[camp] = valoare.trim() || null;
+  }
+}
 
 // partial = true pentru PATCH (se verifică doar câmpurile trimise)
 export function valideazaAplicatie(body, { partial = false } = {}) {
@@ -39,6 +55,22 @@ export function valideazaAplicatie(body, { partial = false } = {}) {
     }
   } else if (!partial) {
     date.intervievat = false;
+  }
+
+  // Câmpurile de anunț: companie, oraș, salariu (toate opționale)
+  if (!partial || body.companie !== undefined) {
+    textOptional(body.companie, "companie", COMPANIE_MAX, erori, date);
+  }
+  if (!partial || body.oras !== undefined) {
+    textOptional(body.oras, "oras", ORAS_MAX, erori, date);
+  }
+  if (!partial || body.salariu !== undefined) {
+    const v = body.salariu ?? null;
+    if (v !== null && (!Number.isInteger(v) || v < 0 || v > SALARIU_MAX)) {
+      erori.push(`salariu trebuie să fie un număr întreg între 0 și ${SALARIU_MAX}, sau null`);
+    } else {
+      date.salariu = v;
+    }
   }
 
   // null sau lipsă înseamnă fără domeniu
