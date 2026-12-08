@@ -38,3 +38,7 @@ export function updateAplicatie(id, changes) {
 export function deleteAplicatie(id) {
   return request(`/aplicatii/${id}`, { method: "DELETE" });
 }
+
+export function fetchDomenii() {
+  return request("/domenii");
+}

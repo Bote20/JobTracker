@@ -4,11 +4,21 @@ import styles from "./AplicatieForm.module.css";
 
 const TITLU_MIN = 3;
 const TITLU_MAX = 100;
+const GOL = { titlu: "", modLucru: "hibrid", domeniu_id: null, intervievat: false };
 
-// Formular controlat: state-ul React este sursa de adevăr pentru câmpuri
-export default function AplicatieForm({ onAdd }) {
-  const [titlu, setTitlu] = useState("");
-  const [modLucru, setModLucru] = useState("hibrid");
+// Folosit și la adăugare (pagina cu lista), și la editare (pagina de detaliu).
+export default function AplicatieForm({
+  domenii = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adaugă aplicația",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [titlu, setTitlu] = useState(initial.titlu);
+  const [modLucru, setModLucru] = useState(initial.modLucru);
+  const [domeniuId, setDomeniuId] = useState(initial.domeniu_id);
+  const [intervievat, setIntervievat] = useState(initial.intervievat);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -30,10 +40,14 @@ export default function AplicatieForm({ onAdd }) {
     setEroare("");
     setTrimite(true);
     try {
-      await onAdd({ titlu: titlu.trim(), modLucru, intervievat: false });
+      await onSubmit({ titlu: titlu.trim(), modLucru, domeniu_id: domeniuId, intervievat });
       // golirea câmpurilor doar după ce serverul a confirmat salvarea
-      setTitlu("");
-      setModLucru("hibrid");
+      if (resetDupaSalvare) {
+        setTitlu(GOL.titlu);
+        setModLucru(GOL.modLucru);
+        setDomeniuId(GOL.domeniu_id);
+        setIntervievat(GOL.intervievat);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -69,13 +83,40 @@ export default function AplicatieForm({ onAdd }) {
           ))}
         </select>
       </label>
+      <label>
+        Domeniu
+        {/* valorile din select sunt text; se convertesc înapoi în număr sau null */}
+        <select
+          value={domeniuId ?? ""}
+          onChange={(e) => setDomeniuId(e.target.value === "" ? null : Number(e.target.value))}
+          data-testid="form-domeniu_id"
+        >
+          <option value="">Fără domeniu</option>
+          {domenii.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={intervievat}
+            onChange={(e) => setIntervievat(e.target.checked)}
+            data-testid="form-intervievat"
+          />
+          Intervievat
+        </label>
+      )}
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
         </p>
       )}
       <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
-        {trimite ? "Se salvează..." : "Adaugă aplicația"}
+        {trimite ? "Se salvează..." : submitLabel}
       </button>
     </form>
   );

@@ -1,72 +1,107 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, valideazaAplicatie } from "../validation.js";
 
 const router = Router();
 
-// Etapa 9: datele stau în memorie și se pierd la repornire (Etapa 10 le mută în MariaDB)
-let aplicatii = [
-  { id: 1, titlu: "Frontend Developer la UiPath", intervievat: false, modLucru: "hibrid" },
-  { id: 2, titlu: "Backend Developer la Bitdefender", intervievat: true, modLucru: "remote" },
-  { id: 3, titlu: "Fullstack Developer la Adobe", intervievat: false, modLucru: "birou" },
-  { id: 4, titlu: "React Developer la eMAG", intervievat: false, modLucru: "hibrid" },
-  { id: 5, titlu: "Software Engineer la Google", intervievat: true, modLucru: "birou" },
-];
-let nextId = 6;
+// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
+const DEMO_USER_ID = 1;
 
-// Validează :id și găsește elementul, sau răspunde cu 400 / 404
-function gasesteIndex(req, res) {
+// JOIN cu domenii, ca răspunsul să conțină și numele domeniului
+const SELECT_APLICATIE = `
+  SELECT a.id, a.titlu, a.intervievat, a.modLucru, a.domeniu_id,
+         d.nume AS domeniu_nume, a.created_at
+  FROM aplicatii a
+  LEFT JOIN domenii d ON d.id = a.domeniu_id
+`;
+
+// MariaDB întoarce BOOLEAN ca 0 sau 1
+function mapAplicatie(row) {
+  return { ...row, intervievat: Boolean(row.intervievat) };
+}
+
+async function getAplicatie(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_APLICATIE} WHERE a.id = ? AND a.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapAplicatie(rows[0]) : null;
+}
+
+// Validează :id și încarcă elementul, sau răspunde cu 400 / 404
+async function loadAplicatie(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-  const index = aplicatii.findIndex((a) => a.id === id);
-  if (index === -1) {
+  const aplicatie = await getAplicatie(id, DEMO_USER_ID);
+  if (!aplicatie) {
     res.status(404).json({ error: "Aplicația nu există" });
+    return null;
   }
-  return index;
+  return aplicatie;
 }
 
-// GET /aplicatii
-router.get("/", (req, res) => {
-  res.json(aplicatii);
+// GET /aplicatii (întâi cele în așteptare, apoi cele intervievate; cele mai noi primele)
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_APLICATIE} WHERE a.user_id = ?
+     ORDER BY a.intervievat ASC, a.created_at DESC, a.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapAplicatie));
 });
 
 // GET /aplicatii/:id
-router.get("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  res.json(aplicatii[index]);
+router.get("/:id", async (req, res) => {
+  const aplicatie = await loadAplicatie(req, res);
+  if (aplicatie) res.json(aplicatie);
 });
 
 // POST /aplicatii
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { erori, date } = valideazaAplicatie(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const aplicatie = { id: nextId++, ...date };
-  aplicatii.push(aplicatie);
-  res.status(201).json(aplicatie);
+  // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection
+  const [result] = await pool.query(
+    `INSERT INTO aplicatii (user_id, domeniu_id, titlu, intervievat, modLucru)
+     VALUES (?, ?, ?, ?, ?)`,
+    [DEMO_USER_ID, date.domeniu_id, date.titlu, date.intervievat, date.modLucru]
+  );
+  res.status(201).json(await getAplicatie(result.insertId, DEMO_USER_ID));
 });
 
 // PATCH /aplicatii/:id (modificare parțială)
-router.patch("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const aplicatie = await loadAplicatie(req, res);
+  if (!aplicatie) return;
   const { erori, date } = valideazaAplicatie(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  aplicatii[index] = { ...aplicatii[index], ...date };
-  res.json(aplicatii[index]);
+  const coloane = Object.keys(date); // doar câmpurile acceptate de valideazaAplicatie
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE aplicatii SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => date[col]), aplicatie.id, DEMO_USER_ID]
+  );
+  res.json(await getAplicatie(aplicatie.id, DEMO_USER_ID));
 });
 
 // DELETE /aplicatii/:id
-router.delete("/:id", (req, res) => {
-  const index = gasesteIndex(req, res);
-  if (index === -1) return;
-  aplicatii.splice(index, 1);
+router.delete("/:id", async (req, res) => {
+  const aplicatie = await loadAplicatie(req, res);
+  if (!aplicatie) return;
+  await pool.query("DELETE FROM aplicatii WHERE id = ? AND user_id = ?", [
+    aplicatie.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

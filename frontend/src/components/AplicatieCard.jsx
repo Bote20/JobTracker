@@ -28,6 +28,11 @@ export default function AplicatieCard({ aplicatie, onToggle, onDelete }) {
           <span className={`badge badge-${aplicatie.modLucru}`}>
             Mod de lucru: {ETICHETE_MOD_LUCRU[aplicatie.modLucru]}
           </span>
+          {aplicatie.domeniu_nume && (
+            <span className={styles.domeniu}>
+              {aplicatie.domeniu_nume}
+            </span>
+          )}
         </div>
       </div>
       <button

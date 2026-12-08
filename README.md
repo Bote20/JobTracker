@@ -22,7 +22,7 @@ Sample data used across all stages:
 | Tool | Used for |
 | --- | --- |
 | Gemini | Generare schelet HTML, CSS, adaptare layout, funcții JS imutabile și fișiere Markdown pentru tema JobTracker |
-| Claude | Stage 7: adaptarea formularului, a cererilor POST/PATCH/DELETE și a atributelor data-testid la tema JobTracker; Stage 8: rutare cu React Router, pagina de detaliu și mutarea stilurilor în CSS Modules; Stage 9: serverul Express (rute REST, validare, CORS) adaptat la resursa aplicatii |
+| Claude | Stage 7: adaptarea formularului, a cererilor POST/PATCH/DELETE și a atributelor data-testid la tema JobTracker; Stage 8: rutare cu React Router, pagina de detaliu și mutarea stilurilor în CSS Modules; Stage 9: serverul Express (rute REST, validare, CORS) adaptat la resursa aplicatii; Stage 10: schema MariaDB (aplicatii, domenii, users), rutele pe baza de date și editarea din pagina de detaliu |
 
 Details per stage:
 Stage 1: Generare structură README, cod HTML semantic și CSS layout (Grid/Flexbox). Vezi folderul `ai-log/`.
@@ -261,3 +261,40 @@ Quick test of the API:
 | S9-R5 | no CORS errors in the browser console | [app.js#L7-L9 (cors)](https://github.com/Bote20/JobTracker/blob/b5444602c6b603062621acc05c401e9e4c879a29/backend/src/app.js#L7-L9) | open console |
 | S9-R6 | README Stage 9 section + AI log | [README.md#L220-L252](https://github.com/Bote20/JobTracker/blob/b5444602c6b603062621acc05c401e9e4c879a29/README.md?plain=1#L220-L252), [ai-log/etapa-09.md](https://github.com/Bote20/JobTracker/blob/b5444602c6b603062621acc05c401e9e4c879a29/ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed | [link to the commit](https://github.com/Bote20/JobTracker/commit/b5444602c6b603062621acc05c401e9e4c879a29) | commit history |
+
+
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in three tables (`users`, `domenii`,
+`aplicatii`), with foreign keys, parameterized queries and a JOIN that brings
+the domain name with every application. Editing is done on the detail page.
+
+    cp .env.example .env
+    docker compose up -d
+
+- `database/schema.sql`: the three tables, with primary keys, foreign keys (`ON DELETE CASCADE` for the user, `ON DELETE SET NULL` for the domain), `ENUM('hibrid', 'remote', 'birou')` and `BOOLEAN`, plus the test data. It runs automatically the first time the container starts.
+- `docker-compose.yml`: MariaDB 11.4, a dedicated user (not root) with the passwords in `.env`, a volume that keeps the data between restarts and a healthcheck.
+- `backend/src/db.js`: the connection pool (`mysql2`); `server.js` loads `.env` with `dotenv` and checks the database before accepting requests.
+- `backend/src/routes/aplicatii.js`: every query uses `?` placeholders; `SELECT_APLICATIE` is the `LEFT JOIN` with `domenii`. `GET /domenii` returns the domain list. A non-existent `domeniu_id` returns 400.
+- Frontend: the form is reused for adding and editing (domain select, "Intervievat" checkbox when editing); the card shows the domain; the detail page has Editează and Șterge.
+
+## How to run (Stage 10)
+    cp .env.example .env                                         # root, read by Docker
+    docker compose up -d                                         # MariaDB on 3306
+    cd backend && cp .env.example .env && npm install && npm run dev   # API on 3001
+    cd frontend && npm install && npm run dev                    # app on 5173
+
+The `DB_*` values in the two `.env` files must match. `docker compose down -v`
+deletes the data, so the next `docker compose up -d` runs `schema.sql` again.
+
+## Status
+- [x] Stage 1: Static HTML and CSS
+- [x] Stage 2: JavaScript
+- [x] Stage 3: Vite and React project
+- [x] Stage 4: components rendered from data
+- [x] Stage 5: local state and events
+- [x] Stage 6: data from a mock API
+- [x] Stage 7: form and validation
+- [x] Stage 8: routing and detail page
+- [x] Stage 9: own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT

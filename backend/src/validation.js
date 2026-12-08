@@ -1,5 +1,6 @@
 // Validare pe server: datele de la client nu sunt niciodată de încredere.
 // Valorile fixe trebuie să fie identice cu cele din frontend/src/constants.js
+// și cu ENUM-ul din database/schema.sql
 export const MODURI_LUCRU = ["hibrid", "remote", "birou"];
 export const TITLU_MIN = 3;
 export const TITLU_MAX = 100;
@@ -38,6 +39,16 @@ export function valideazaAplicatie(body, { partial = false } = {}) {
     }
   } else if (!partial) {
     date.intervievat = false;
+  }
+
+  // null sau lipsă înseamnă fără domeniu
+  if (!partial || body.domeniu_id !== undefined) {
+    const d = body.domeniu_id ?? null;
+    if (d !== null && (!Number.isInteger(d) || d <= 0)) {
+      erori.push("domeniu_id trebuie să fie un id valid sau null");
+    } else {
+      date.domeniu_id = d;
+    }
   }
 
   return { erori, date };

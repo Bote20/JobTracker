@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import aplicatiiRouter from "./routes/aplicatii.js";
+import domeniiRouter from "./routes/domenii.js";
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/aplicatii", aplicatiiRouter);
+app.use("/domenii", domeniiRouter);
 
 // Rută necunoscută
 app.use((req, res) => {
@@ -24,6 +26,10 @@ app.use((req, res) => {
 
 // Tratare centralizată a erorilor (Express 5 trimite aici și erorile async)
 app.use((err, req, res, next) => {
+  // Cheie străină invalidă, de exemplu domeniu_id inexistent
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(400).json({ error: "Domeniul nu există" });
+  }
   console.error(err);
   const status = err.status || 500;
   res.status(status).json({ error: status === 500 ? "Eroare internă" : err.message });

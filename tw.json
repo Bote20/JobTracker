@@ -2,5 +2,6 @@
   "resource": "aplicatii",
   "title": "titlu",
   "done": "intervievat",
-  "sample": { "modLucru": "remote" }
+  "sample": { "modLucru": "remote", "domeniu_id": 1 },
+  "categories": "domenii"
 }

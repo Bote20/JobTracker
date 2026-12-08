@@ -5,12 +5,14 @@ import {
   createAplicatie,
   deleteAplicatie,
   fetchAplicatii,
+  fetchDomenii,
   updateAplicatie,
 } from "../api.js";
 import styles from "./AplicatiiPage.module.css";
 
 export default function AplicatiiPage() {
   const [aplicatii, setAplicatii] = useState([]);
+  const [domenii, setDomenii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -19,8 +21,15 @@ export default function AplicatiiPage() {
     let ignore = false; // nu se setează state dacă pagina s-a închis între timp
     async function load() {
       try {
-        const data = await fetchAplicatii();
-        if (!ignore) setAplicatii(data);
+        // cele două cereri pleacă în paralel
+        const [dateAplicatii, dateDomenii] = await Promise.all([
+          fetchAplicatii(),
+          fetchDomenii(),
+        ]);
+        if (!ignore) {
+          setAplicatii(dateAplicatii);
+          setDomenii(dateDomenii);
+        }
       } catch (err) {
         if (!ignore) {
           setError(`Nu am putut încărca datele: ${err.message}. Rulează npm run dev în backend?`);
@@ -39,7 +48,7 @@ export default function AplicatiiPage() {
   // Fără try: eroarea ajunge înapoi în formular, care o afișează lângă câmpuri.
   async function handleAdd(aplicatie) {
     const creata = await createAplicatie(aplicatie); // serverul întoarce elementul cu id
-    setAplicatii((prev) => [...prev, creata]);
+    setAplicatii((prev) => [creata, ...prev]); // cele mai noi primele, ca la server
   }
 
   async function handleToggle(id) {
@@ -67,7 +76,7 @@ export default function AplicatiiPage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Adaugă aplicație</h2>
-        <AplicatieForm onAdd={handleAdd} />
+        <AplicatieForm domenii={domenii} onSubmit={handleAdd} />
       </section>
 
       <section className="panel">
