@@ -4,8 +4,8 @@ import { parseId, valideazaAplicatie } from "../validation.js";
 
 const router = Router();
 
-// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
-const DEMO_USER_ID = 1;
+// Regula de proprietate: fiecare interogare filtrează după req.user.id,
+// adică după id-ul din token, niciodată după un user_id trimis de client.
 
 // JOIN cu domenii, ca răspunsul să conțină și numele domeniului
 const SELECT_APLICATIE = `
@@ -35,7 +35,7 @@ async function loadAplicatie(req, res) {
     res.status(400).json({ error: "Id invalid" });
     return null;
   }
-  const aplicatie = await getAplicatie(id, DEMO_USER_ID);
+  const aplicatie = await getAplicatie(id, req.user.id);
   if (!aplicatie) {
     res.status(404).json({ error: "Aplicația nu există" });
     return null;
@@ -48,7 +48,7 @@ router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_APLICATIE} WHERE a.user_id = ?
      ORDER BY a.intervievat ASC, a.created_at DESC, a.id DESC`,
-    [DEMO_USER_ID]
+    [req.user.id]
   );
   res.json(rows.map(mapAplicatie));
 });
@@ -69,9 +69,9 @@ router.post("/", async (req, res) => {
   const [result] = await pool.query(
     `INSERT INTO aplicatii (user_id, domeniu_id, titlu, intervievat, modLucru)
      VALUES (?, ?, ?, ?, ?)`,
-    [DEMO_USER_ID, date.domeniu_id, date.titlu, date.intervievat, date.modLucru]
+    [req.user.id, date.domeniu_id, date.titlu, date.intervievat, date.modLucru]
   );
-  res.status(201).json(await getAplicatie(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getAplicatie(result.insertId, req.user.id));
 });
 
 // PATCH /aplicatii/:id (modificare parțială)
@@ -89,9 +89,9 @@ router.patch("/:id", async (req, res) => {
   const set = coloane.map((col) => `${col} = ?`).join(", ");
   await pool.query(
     `UPDATE aplicatii SET ${set} WHERE id = ? AND user_id = ?`,
-    [...coloane.map((col) => date[col]), aplicatie.id, DEMO_USER_ID]
+    [...coloane.map((col) => date[col]), aplicatie.id, req.user.id]
   );
-  res.json(await getAplicatie(aplicatie.id, DEMO_USER_ID));
+  res.json(await getAplicatie(aplicatie.id, req.user.id));
 });
 
 // DELETE /aplicatii/:id
@@ -100,7 +100,7 @@ router.delete("/:id", async (req, res) => {
   if (!aplicatie) return;
   await pool.query("DELETE FROM aplicatii WHERE id = ? AND user_id = ?", [
     aplicatie.id,
-    DEMO_USER_ID,
+    req.user.id,
   ]);
   res.status(204).end();
 });

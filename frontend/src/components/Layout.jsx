@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 import styles from "./Layout.module.css";
 
 function temaInitiala() {
@@ -14,6 +15,13 @@ function navClass({ isActive }) {
 // Antetul, navigația și subsolul, scrise o singură dată pentru toate paginile
 export default function Layout() {
   const [tema, setTema] = useState(temaInitiala);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
 
   function handleTema() {
     const noua = tema === "dark" ? "light" : "dark";
@@ -27,12 +35,31 @@ export default function Layout() {
         <div className={styles.inner}>
           <span className={styles.logo}>JobTracker</span>
           <nav className={styles.nav} data-testid="nav">
-            <NavLink to="/" end className={navClass}>
-              Aplicații
-            </NavLink>
+            {user && (
+              <NavLink to="/" end className={navClass}>
+                Aplicații
+              </NavLink>
+            )}
             <NavLink to="/despre" className={navClass}>
               Despre
             </NavLink>
+            {user ? (
+              <>
+                <span className={styles.user}>{user.nume}</span>
+                <button className={styles.logout} onClick={handleLogout} data-testid="logout">
+                  Ieșire
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={navClass}>
+                  Autentificare
+                </NavLink>
+                <NavLink to="/register" className={navClass}>
+                  Cont nou
+                </NavLink>
+              </>
+            )}
           </nav>
           <button className={styles.theme} onClick={handleTema} aria-pressed={tema === "dark"}>
             {tema === "dark" ? "Mod luminos" : "Mod întunecat"}

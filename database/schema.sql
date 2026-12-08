@@ -1,4 +1,4 @@
--- Schema JobTracker, Etapa 10
+-- Schema JobTracker, Etapele 10–11
 -- Rulează automat la prima pornire a containerului de MariaDB
 -- (montat în /docker-entrypoint-initdb.d prin docker-compose.yml)
 
@@ -47,15 +47,19 @@ CREATE TABLE aplicatii (
 -- Date inițiale
 INSERT INTO domenii (nume) VALUES ('IT'), ('Marketing'), ('Inginerie');
 
--- Etapa 10: utilizator demo; autentificarea vine în Etapa 11 (parola nu este folosită încă)
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@jobtracker.local', 'not-set-until-s11');
+-- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@jobtracker.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
+  (2, 'Bogdan Demo', 'bogdan@jobtracker.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
+-- Aplicații diferite pentru fiecare utilizator, ca separarea datelor să se vadă
 INSERT INTO aplicatii (user_id, domeniu_id, titlu, intervievat, modLucru) VALUES
   (1, 1, 'Frontend Developer la UiPath', FALSE, 'hibrid'),
   (1, 1, 'Backend Developer la Bitdefender', TRUE, 'remote'),
   (1, 1, 'Fullstack Developer la Adobe', FALSE, 'birou'),
-  (1, 1, 'React Developer la eMAG', FALSE, 'hibrid'),
-  (1, NULL, 'Software Engineer la Google', TRUE, 'birou'),
+  (2, 1, 'React Developer la eMAG', FALSE, 'hibrid'),
+  (2, NULL, 'Software Engineer la Google', TRUE, 'birou'),
   (1, 2, 'Specialist marketing digital la Bolt', FALSE, 'remote'),
-  (1, 3, 'Inginer proiectant CAD la Dacia', FALSE, 'birou');
+  (2, 3, 'Inginer proiectant CAD la Dacia', FALSE, 'birou');

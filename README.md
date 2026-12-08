@@ -22,7 +22,7 @@ Sample data used across all stages:
 | Tool | Used for |
 | --- | --- |
 | Gemini | Generare schelet HTML, CSS, adaptare layout, funcții JS imutabile și fișiere Markdown pentru tema JobTracker |
-| Claude | Stage 7: adaptarea formularului, a cererilor POST/PATCH/DELETE și a atributelor data-testid la tema JobTracker; Stage 8: rutare cu React Router, pagina de detaliu și mutarea stilurilor în CSS Modules; Stage 9: serverul Express (rute REST, validare, CORS) adaptat la resursa aplicatii; Stage 10: schema MariaDB (aplicatii, domenii, users), rutele pe baza de date și editarea din pagina de detaliu |
+| Claude | Stage 7: adaptarea formularului, a cererilor POST/PATCH/DELETE și a atributelor data-testid la tema JobTracker; Stage 8: rutare cu React Router, pagina de detaliu și mutarea stilurilor în CSS Modules; Stage 9: serverul Express (rute REST, validare, CORS) adaptat la resursa aplicatii; Stage 10: schema MariaDB (aplicatii, domenii, users), rutele pe baza de date și editarea din pagina de detaliu; Stage 11: autentificare cu bcrypt și JWT, regula de proprietate și paginile de login/înregistrare |
 
 Details per stage:
 Stage 1: Generare structură README, cod HTML semantic și CSS layout (Grid/Flexbox). Vezi folderul `ai-log/`.
@@ -311,3 +311,35 @@ deletes the data, so the next `docker compose up -d` runs `schema.sql` again.
 | S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/docker-compose.yml) | run both |
 | S10-R8 | README Stage 10 section + AI log | [README.md#L266-L300](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/README.md?plain=1#L266-L300), [ai-log/etapa-10.md](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/ai-log/etapa-10.md) | read |
 | S10-R9 | commit "Stage 10" pushed | [link to the commit](https://github.com/Bote20/JobTracker/commit/bca9ff8c416a8e2410cc54747a75f094c73a9f1a) | commit history |
+
+
+## Stage 11: authentication
+Register and login with hashed passwords and JWT. Every job application
+belongs to a user, and the user id always comes from the token, never from
+the request body. Demo accounts: ana@jobtracker.local and
+bogdan@jobtracker.local, password parola123.
+
+- `backend/src/routes/auth.js`: `POST /auth/register`, `POST /auth/login` and `GET /auth/me`. Passwords are saved with bcrypt (cost 10) and the hash is never sent to the client. A wrong password and an unknown email get the same 401 message; an email already used gets 409.
+- `backend/src/middleware/auth.js`: `requireAuth` checks the `Authorization: Bearer <token>` header and sets `req.user`; `/aplicatii` is behind it, `/domenii` stays public.
+- `backend/src/routes/aplicatii.js`: every query filters by `req.user.id`, so another user's application gives 404 on read, update and delete.
+- `server.js` refuses to start without a `JWT_SECRET` of at least 32 characters (`backend/.env`, see `backend/.env.example`).
+- Frontend: `AuthContext` keeps the current user, `ProtectedRoute` sends visitors to `/login` and back to the page they asked for, `api.js` sends the token automatically and logs out on 401. The header shows the user's name and an Ieșire button.
+
+After pulling this stage, reset the database so the demo accounts exist:
+
+    docker compose down -v
+    docker compose up -d
+
+## Status
+- [x] Stage 1: Static HTML and CSS
+- [x] Stage 2: JavaScript
+- [x] Stage 3: Vite and React project
+- [x] Stage 4: components rendered from data
+- [x] Stage 5: local state and events
+- [x] Stage 6: data from a mock API
+- [x] Stage 7: form and validation
+- [x] Stage 8: routing and detail page
+- [x] Stage 9: own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose

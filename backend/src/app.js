@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import aplicatiiRouter from "./routes/aplicatii.js";
 import domeniiRouter from "./routes/domenii.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -16,7 +18,10 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/aplicatii", aplicatiiRouter);
+app.use("/auth", authRouter);
+
+// Tot ce e sub /aplicatii cere un token valid
+app.use("/aplicatii", requireAuth, aplicatiiRouter);
 app.use("/domenii", domeniiRouter);
 
 // Rută necunoscută
