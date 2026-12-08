@@ -343,3 +343,16 @@ After pulling this stage, reset the database so the demo accounts exist:
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
 - [ ] Stage 12: Docker Compose
+
+## Stage 11 Checklist
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [routes/auth.js#L21-L54](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/backend/src/routes/auth.js#L21-L54) | SELECT parola_hash FROM users |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [routes/auth.js#L56-L73](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/backend/src/routes/auth.js#L56-L73) | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | [app.js#L24](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/backend/src/app.js#L24), [middleware/auth.js](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/backend/src/middleware/auth.js) | curl without header |
+| S11-R4 | two users see different lists | [routes/aplicatii.js](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/backend/src/routes/aplicatii.js) (req.user.id) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [routes/aplicatii.js#L31-L44 (loadAplicatie)](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/backend/src/routes/aplicatii.js#L31-L44) | curl with Ana's token on /aplicatii/4 (Bogdan's) |
+| S11-R6 | user_id comes only from req.user.id | [routes/aplicatii.js](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/backend/src/routes/aplicatii.js) | search for DEMO_USER_ID, req.body.user_id |
+| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L7-L44](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/frontend/src/auth/AuthContext.jsx#L7-L44), [Layout.jsx](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/frontend/src/components/Layout.jsx) | refresh, then Ieșire |
+| S11-R8 | README Stage 11 section + AI log | [README.md#L316-L345](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/README.md?plain=1#L316-L345), [ai-log/etapa-11.md](https://github.com/Bote20/JobTracker/blob/ae33017ae7a74e453a417fe60dcd810908cf9c0a/ai-log/etapa-11.md) | read |
+| S11-R9 | commit "Stage 11" pushed | [link to the commit](https://github.com/Bote20/JobTracker/commit/ae33017ae7a74e453a417fe60dcd810908cf9c0a) | commit history |
