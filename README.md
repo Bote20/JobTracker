@@ -298,3 +298,16 @@ deletes the data, so the next `docker compose up -d` runs `schema.sql` again.
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [ ] Stage 11: authentication with JWT
+
+## Stage 10 Checklist
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S10-R1 | three tables with primary and foreign keys | [database/schema.sql#L17-L45](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/database/schema.sql#L17-L45) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml#L17-L21 (volume)](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/docker-compose.yml#L17-L21) | restart, refresh |
+| S10-R3 | list shows the domain name via JOIN | [routes/aplicatii.js#L11-L16 (SELECT_APLICATIE)](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/backend/src/routes/aplicatii.js#L11-L16), [routes/domenii.js](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/backend/src/routes/domenii.js) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [AplicatieDetaliuPage.jsx#L41-L56](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/frontend/src/pages/AplicatieDetaliuPage.jsx#L41-L56), [AplicatieDetaliuPage.jsx#L80-L133](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/frontend/src/pages/AplicatieDetaliuPage.jsx#L80-L133), [AplicatieForm.jsx](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/frontend/src/components/AplicatieForm.jsx) | try each |
+| S10-R5 | no SQL built from client values | [routes/aplicatii.js](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/backend/src/routes/aplicatii.js) (all queries use ?) | search for \${ in queries |
+| S10-R6 | .env not on GitHub, app user is not root | [.gitignore](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/.gitignore), [backend/.env.example#L7](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/backend/.env.example#L7), [docker-compose.yml#L13](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/docker-compose.yml#L13) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/docker-compose.yml) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md#L266-L300](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/README.md?plain=1#L266-L300), [ai-log/etapa-10.md](https://github.com/Bote20/JobTracker/blob/bca9ff8c416a8e2410cc54747a75f094c73a9f1a/ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | [link to the commit](https://github.com/Bote20/JobTracker/commit/bca9ff8c416a8e2410cc54747a75f094c73a9f1a) | commit history |
